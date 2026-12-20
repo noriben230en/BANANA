@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BANANA | バナナの完熟度サイト</title>
+<meta name="description" content="バナナの色とシュガースポットから、今の完熟度とおすすめの食べ方をチェックできるサイト">
+<style>
+  :root{
+    --bg:#fff8dc; --card:#fffdf4; --ink:#3b2f12; --muted:#7a6a3a;
+    --accent:#e9b400; --accent-dark:#9a7600; --line:#f0df9e;
+    --stage:#7cb342;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  header{padding:3rem 1.25rem 1.5rem;text-align:center}
+  .logo{font-size:.85rem;letter-spacing:.35em;font-weight:700;color:var(--accent-dark)}
+  h1{margin:.4rem 0 .5rem;font-size:clamp(1.8rem,6vw,3rem);line-height:1.25}
+  .lead{color:var(--muted);max-width:34rem;margin:0 auto}
+  main{max-width:880px;margin:0 auto;padding:1rem 1.25rem 3rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(154,118,0,.08)}
+  .banana{font-size:5.5rem;text-align:center;line-height:1.2;filter:drop-shadow(0 10px 14px rgba(0,0,0,.15));transition:transform .3s}
+  .stage-name{text-align:center;font-size:1.5rem;font-weight:800;margin:.25rem 0}
+  .stage-label{text-align:center;color:var(--muted);margin:0 0 1rem}
+  .swatches{display:flex;gap:.4rem;justify-content:center;margin:1rem 0}
+  .swatch{width:2rem;height:2rem;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .swatch[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.15)}
+  input[type=range]{width:100%;accent-color:var(--accent-dark);height:2rem}
+  .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1rem}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem}
+  .fact h3{margin:0 0 .35rem;font-size:.9rem;color:var(--accent-dark)}
+  .fact p{margin:0}
+  .meter{height:.6rem;background:#f3e7bd;border-radius:99px;overflow:hidden;margin-top:.5rem}
+  .meter i{display:block;height:100%;background:var(--stage);border-radius:99px;transition:width .3s,background .3s}
+  h2{font-size:1.3rem;margin:.25rem 0 .75rem}
+  ul{margin:.5rem 0;padding-left:1.3rem}
+  footer{text-align:center;color:var(--muted);padding:0 1.25rem 2.5rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">B A N A N A</div>
+  <h1>🍌 バナナの完熟度サイト</h1>
+  <p class="lead">手元のバナナの色に一番近いところを選んでみて。今の甘さと、おすすめの食べ方がわかるよ。</p>
+</header>
+
+<main>
+  <section class="card" aria-label="完熟度チェッカー">
+    <div class="banana" id="banana" aria-hidden="true">🍌</div>
+    <p class="stage-name" id="stageName"></p>
+    <p class="stage-label" id="stageLabel"></p>
+
+    <div class="swatches" id="swatches" role="group" aria-label="皮の色を選ぶ"></div>
+    <input type="range" id="slider" min="1" max="7" step="1" value="4" aria-label="完熟度">
+    <div class="scale"><span>青い</span><span>食べごろ</span><span>完熟</span></div>
+
+    <div class="grid">
+      <div class="fact"><h3>甘さ</h3><p id="sweetnessText"></p><div class="meter"><i id="sweetnessMeter"></i></div></div>
+      <div class="fact"><h3>食感</h3><p id="texture"></p></div>
+      <div class="fact"><h3>おすすめの食べ方</h3><p id="bestFor"></p></div>
+      <div class="fact"><h3>あとどれくらい？</h3><p id="wait"></p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>おいしく保存するコツ</h2>
+    <ul>
+      <li><strong>青いうちは常温で。</strong>冷蔵庫に入れると追熟が止まってしまいます。</li>
+      <li><strong>黄色くなったら冷蔵OK。</strong>皮は黒くなりますが、中身はおいしさを保てます。</li>
+      <li><strong>早く熟させたいとき</strong>は、りんごと一緒に袋に入れるとエチレンガスで追熟が進みます。</li>
+      <li><strong>食べきれない完熟バナナ</strong>は皮をむいて冷凍。スムージーやアイスにぴったりです。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>シュガースポットって何？</h2>
+    <p>皮に出る茶色い斑点は「シュガースポット」。でんぷんが糖に変わって甘くなったサインで、傷んでいるわけではありません。斑点が増えるほど甘く、香りも強くなります。</p>
+  </section>
+</main>
+
+<footer>BANANA — バナナの完熟度サイト（たたき台）</footer>
+
+<script>
+const stages = [
+  {color:"#5f9e3a", name:"ステージ1：真っ青", label:"まだ固くて渋い。もう少し待とう",
+   sweetness:1, sweetnessText:"かなり控えめ", texture:"固くて粉っぽい", bestFor:"常温で追熟させる", wait:"食べごろまで3〜5日ほど"},
+  {color:"#9dbb3f", name:"ステージ2：青みが残る黄緑", label:"少しずつ黄色くなってきた",
+   sweetness:2, sweetnessText:"控えめ", texture:"しっかり固め", bestFor:"常温で追熟させる", wait:"食べごろまで2〜3日ほど"},
+  {color:"#d8c93a", name:"ステージ3：黄色に青み少し", label:"あと一歩で食べごろ",
+   sweetness:3, sweetnessText:"ほんのり甘い", texture:"固めでさっぱり", bestFor:"甘さ控えめが好きな人に", wait:"食べごろまで1〜2日ほど"},
+  {color:"#f2d13d", name:"ステージ4：きれいな黄色", label:"バランスのいい食べごろ",
+   sweetness:4, sweetnessText:"しっかり甘い", texture:"なめらかで程よい固さ", bestFor:"そのまま食べるのに最適", wait:"今が食べごろ"},
+  {color:"#eebd2e", name:"ステージ5：黄色＋斑点少し", label:"甘さが増してきた完熟のはじめ",
+   sweetness:5, sweetnessText:"とても甘い", texture:"やわらかくなめらか", bestFor:"そのまま／ヨーグルトに", wait:"今が食べごろ（1〜2日以内）"},
+  {color:"#d99a2b", name:"ステージ6：シュガースポット多め", label:"甘さと香りがピーク",
+   sweetness:5, sweetnessText:"濃厚な甘さ", texture:"かなりやわらかい", bestFor:"バナナケーキ／スムージー", wait:"今日中がおすすめ"},
+  {color:"#a86f2c", name:"ステージ7：茶色が広がった完熟", label:"加工用にぴったり。傷みとの見分けは香りで",
+   sweetness:5, sweetnessText:"濃厚（発酵臭がしたら避けて）", texture:"とろとろ", bestFor:"冷凍してスムージー／焼き菓子", wait:"すぐに加工か冷凍を"},
+];
+
+const $ = id => document.getElementById(id);
+const swatches = $("swatches");
+
+stages.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "swatch";
+  b.style.background = s.color;
+  b.setAttribute("aria-label", s.name);
+  b.addEventListener("click", () => { $("slider").value = i + 1; render(i); });
+  swatches.appendChild(b);
+});
+
+function render(i){
+  const s = stages[i];
+  document.documentElement.style.setProperty("--stage", s.color);
+  $("stageName").textContent = s.name;
+  $("stageLabel").textContent = s.label;
+  $("sweetnessText").textContent = s.sweetnessText;
+  $("sweetnessMeter").style.width = (s.sweetness / 5 * 100) + "%";
+  $("texture").textContent = s.texture;
+  $("bestFor").textContent = s.bestFor;
+  $("wait").textContent = s.wait;
+  $("banana").style.transform = "rotate(" + (-8 + i * 3) + "deg) scale(" + (0.95 + i * 0.02) + ")";
+  [...swatches.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i ? "true" : "false"));
+}
+
+$("slider").addEventListener("input", e => render(Number(e.target.value) - 1));
+render(3);
+</script>
+</body>
+</html>
